@@ -1,0 +1,9 @@
+**/target/
+**/build/
+**/dist/
+**/.idea/
+**/.vscode/
+**/nbproject/private/
+*.class
+*.log
+.DS_Store
