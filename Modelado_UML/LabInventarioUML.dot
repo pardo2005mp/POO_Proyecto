@@ -1,0 +1,77 @@
+digraph LabInventario {
+    graph [rankdir=TB, splines=ortho, nodesep=0.45, ranksep=0.75, pad=0.25, bgcolor="white", fontname="Arial", label="Lab-Inventario | Diagrama de clases UML y principios SOLID", labelloc="t", fontsize=22];
+    node [shape=record, fontname="Arial", fontsize=9, margin="0.08,0.05"];
+    edge [fontname="Arial", fontsize=8, arrowsize=0.8];
+
+    subgraph cluster_model {
+        label="Model | SRP, OCP y LSP";
+        style="rounded";
+        Activo [label="{\<\<abstract\>\> Activo| - id: int\l- codigo: String\l- nombre: String\l- marca: String\l- modelo: String\l- laboratorio: String\l- estado: EstadoActivo\l- fechaAdquisicion: LocalDate\l- valorCompra: double\l|+ getTipo(): String\l+ calcularCostoMantenimiento(): double\l+ getDetalle1(): String\l+ getDetalle2(): String\l}"];
+        Hardware [label="{Hardware|- procesador: String\l- memoriaGb: int\l|+ calcularCostoMantenimiento(): double\l}"];
+        Periferico [label="{Periferico|- categoria: String\l- conexion: String\l|+ calcularCostoMantenimiento(): double\l}"];
+        Licencia [label="{LicenciaSoftware|- proveedor: String\l- numeroUsuarios: int\l|+ calcularCostoMantenimiento(): double\l}"];
+        Estado [label="{\<\<enum\>\> EstadoActivo|OPERATIVO\lEN_MANTENIMIENTO\lFUERA_DE_SERVICIO\l}"];
+    }
+
+    subgraph cluster_repository {
+        label="Repository | ISP y DIP";
+        style="rounded";
+        Consulta [label="{\<\<interface\>\> ActivoConsultaRepository|+ listar(): List\<Activo\>\l+ buscarPorId(id): Optional\<Activo\>\l+ buscar(texto): List\<Activo\>\l}"];
+        Comando [label="{\<\<interface\>\> ActivoComandoRepository|+ guardar(activo): Activo\l+ actualizar(activo): void\l+ eliminar(id): void\l}"];
+        Reporte [label="{\<\<interface\>\> ReporteRepository|+ resumenPorTipo(): List\<ResumenTipo\>\l}"];
+        SQLiteRepo [label="{SQLiteActivoRepository|- conexion: ConexionSQLite\l|+ listar()\l+ buscarPorId()\l+ buscar()\l+ guardar()\l+ actualizar()\l+ eliminar()\l+ resumenPorTipo()\l}"];
+        Conexion [label="{ConexionSQLite|- url: String\l|+ conectar(): Connection\l}"];
+        Inicializador [label="{InicializadorBaseDatos|- conexion: ConexionSQLite\l|+ inicializar(): void\l}"];
+        ResumenTipo [label="{ResumenTipo|- tipo: String\l- cantidad: int\l- valorTotal: double\l}"];
+        ResumenLab [label="{ResumenLaboratorio|- laboratorio: String\l- cantidad: int\l- costoMantenimiento: double\l}"];
+    }
+
+    subgraph cluster_service {
+        label="Service | SRP, OCP y DIP";
+        style="rounded";
+        ActivoService [label="{ActivoService|- consultaRepository: ActivoConsultaRepository\l- comandoRepository: ActivoComandoRepository\l- reporteRepository: ReporteRepository\l- mantenimientoService: MantenimientoService\l|+ listar()\l+ buscar()\l+ registrar()\l+ actualizar()\l+ eliminar()\l+ reportePorTipo()\l+ reportePorLaboratorio()\l}"];
+        Mantenimiento [label="{MantenimientoService|+ calcularCosto(activo): double\l+ calcularCostoTotal(activos): double\l+ resumirPorLaboratorio(activos)\l}"];
+        Validacion [label="{ValidacionException|+ ValidacionException(mensaje)\l}"];
+    }
+
+    subgraph cluster_controller {
+        label="Controller | MVC y DIP";
+        style="rounded";
+        Controller [label="{ActivoController|- service: ActivoService\l|+ listar()\l+ buscar()\l+ buscarPorId()\l+ guardar()\l+ eliminar()\l+ costoMantenimiento()\l+ reportePorTipo()\l+ reportePorLaboratorio()\l}"];
+    }
+
+    subgraph cluster_view {
+        label="View | MVC";
+        style="rounded";
+        Ventana [label="{VentanaPrincipal|- controller: ActivoController\l- tablaActivos: JTable\l|+ cargarActivos()\l+ cargarReportes()\l+ exportarCsv()\l}"];
+        Dialogo [label="{DialogoActivo|+ mostrar(padre, activo): Activo\l- crearActivo(): Activo\l}"];
+        App [label="{App|+ main(args): void\l}"];
+    }
+
+    Hardware -> Activo [arrowhead=empty];
+    Periferico -> Activo [arrowhead=empty];
+    Licencia -> Activo [arrowhead=empty];
+    Activo -> Estado [arrowhead=vee, label="usa"];
+
+    SQLiteRepo -> Consulta [arrowhead=empty, style=dashed];
+    SQLiteRepo -> Comando [arrowhead=empty, style=dashed];
+    SQLiteRepo -> Reporte [arrowhead=empty, style=dashed];
+    SQLiteRepo -> Conexion [arrowhead=vee, label="depende"];
+    Inicializador -> Conexion [arrowhead=vee, label="depende"];
+    Reporte -> ResumenTipo [arrowhead=vee, style=dashed];
+    Mantenimiento -> ResumenLab [arrowhead=vee, style=dashed];
+
+    ActivoService -> Consulta [arrowhead=vee, style=dashed, label="DIP"];
+    ActivoService -> Comando [arrowhead=vee, style=dashed, label="DIP"];
+    ActivoService -> Reporte [arrowhead=vee, style=dashed, label="DIP"];
+    ActivoService -> Mantenimiento [arrowhead=vee];
+    ActivoService -> Validacion [arrowhead=vee, style=dashed];
+    Mantenimiento -> Activo [arrowhead=vee, style=dashed, label="LSP"];
+
+    Controller -> ActivoService [arrowhead=vee];
+    Ventana -> Controller [arrowhead=vee];
+    Ventana -> Dialogo [arrowhead=vee];
+    App -> Ventana [arrowhead=vee];
+    App -> SQLiteRepo [arrowhead=vee];
+    App -> Inicializador [arrowhead=vee];
+}

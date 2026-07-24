@@ -1,0 +1,13 @@
+LAB-INVENTARIO - PRUEBAS UNITARIAS
+
+[OK] Mantenimiento de Hardware
+[OK] Mantenimiento de Periferico
+[OK] Mantenimiento de Licencia
+[OK] CRUD SQLite
+[OK] Polimorfismo
+
+==============================================
+PRUEBAS APROBADAS: 5
+PRUEBAS FALLIDAS: 0
+RESULTADO: TODAS LAS PRUEBAS PASARON
+==============================================
