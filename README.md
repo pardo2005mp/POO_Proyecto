@@ -177,52 +177,6 @@ La base de datos se crea o utiliza automáticamente en:
 database/lab_inventario.db
 ```
 
----
-
-## 💻 Ejecución local
-
-### Windows
-
-```bat
-scripts\ejecutar_app.bat
-```
-
-### Linux
-
-```bash
-bash scripts/ejecutar_app.sh
-```
-
----
-
-## ✅ Pruebas
-
-### Con Maven
-
-```bash
-mvn test
-```
-
-### Pruebas locales en Windows
-
-```bat
-scripts\ejecutar_tests_locales.bat
-```
-
-### Pruebas locales en Linux
-
-```bash
-bash scripts/ejecutar_tests_locales.sh
-```
-
-Las pruebas verifican:
-
-- Fórmulas de mantenimiento.
-- Polimorfismo de los tipos de activo.
-- Validaciones del servicio.
-- Operaciones CRUD.
-- Persistencia en SQLite.
-- Correcto funcionamiento de reportes.
 
 ---
 
